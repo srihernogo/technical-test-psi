@@ -1,0 +1,209 @@
+{
+  "info": {
+    "name": "Technical Test App API",
+    "description": "Postman collection untuk menguji backend Technical Test App sesuai README dan technical_test_app_dev.md.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "username",
+      "value": "john_doe",
+      "type": "string"
+    },
+    {
+      "key": "item_id",
+      "value": "item-001",
+      "type": "string"
+    },
+    {
+      "key": "item_price",
+      "value": "5000000",
+      "type": "string"
+    },
+    {
+      "key": "voucher_code",
+      "value": "DISKON50",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Checkout",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"item_id\": \"{{item_id}}\",\n  \"item_price\": {{item_price}},\n  \"use_voucher\": true,\n  \"voucher_code\": \"{{voucher_code}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/checkout"
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "var jsonData = pm.response.json();",
+              "pm.test('Response contains original_price', function () {",
+              "    pm.expect(jsonData).to.have.property('original_price');",
+              "});",
+              "pm.test('Voucher applied is true', function () {",
+              "    pm.expect(jsonData.voucher_applied).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth - Login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"{{username}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/auth/login"
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "var jsonData = pm.response.json();",
+              "pm.test('Response contains username', function () {",
+              "    pm.expect(jsonData.username).to.eql(pm.variables.get('username'));",
+              "});",
+              "if (jsonData.id) {",
+              "    pm.environment.set('user_id', jsonData.id);",
+              "}",
+              "pm.test('Response contains id', function () {",
+              "    pm.expect(jsonData).to.have.property('id');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth - Me",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base_url}}/auth/me"
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "var jsonData = pm.response.json();",
+              "pm.test('Response username matches logged-in user', function () {",
+              "    pm.expect(jsonData.username).to.eql(pm.variables.get('username'));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth - Refresh",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{base_url}}/auth/refresh"
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "var jsonData = pm.response.json();",
+              "pm.test('Response contains id', function () {",
+              "    pm.expect(jsonData).to.have.property('id');",
+              "});",
+              "pm.test('Response contains username', function () {",
+              "    pm.expect(jsonData.username).to.eql(pm.variables.get('username'));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth - Logout",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{base_url}}/auth/logout"
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
